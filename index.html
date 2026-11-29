@@ -221,6 +221,38 @@ const QUI = [
 ];
 const BAC_CATS = ["Personnage biblique","Livre de la Bible","Lieu biblique","Animal cité dans la Bible","Objet ou aliment biblique","Mot qu'on entend à l'église"];
 const BAC_LETTERS = "ABCDEGJLMNPRST".split("");
+/* bots */
+const BOT_SPEED = Math.max(1, +new URLSearchParams(location.search).get("botspeed")||1);
+const BOT_NAMES = ["Zachée","Marthe","Gédéon","Lydie","Barnabé","Débora"];
+const BOT_PUNCH = [
+"Un tupperware de la sœur Mireille","Le code Wi-Fi de l'église","Un deuxième sandwich","Sa playlist de louange en 8D",
+"Un chameau en trottinette","La clé de la salle des jeunes","Un selfie avec un lion","Trois heures de prédication",
+"Un ventilateur pour le désert","Un GPS qui marche vraiment","De la crème solaire indice 50","Des chaussettes avec des sandales",
+"Un vocal WhatsApp de 14 minutes","Une grosse marmite d'attiéké","Un parapluie, on ne sait jamais","Le dernier morceau de gâteau",
+"Une story « béni et comblé »","Un sac de bonbons pour tenir pendant le culte","Le micro qui grésille","La tata qui pose trop de questions",
+"Un abonnement Netflix partagé à 12","Son petit frère, par erreur","Une sauce graine bien pimentée","Des lunettes de soleil de star",
+"Le pasteur en mode freestyle","Un tableau Excel des péchés","Une paire de Jordan neuves","Un mouton qui fait du beatbox",
+"La télécommande","Un « Amen » beaucoup trop fort","Des chips au vinaigre","Un plan B, puis un plan C",
+"Un groupe WhatsApp en sourdine","Le planning du ménage","Un jus de bissap bien frais","Une trompette de Jéricho en promo",
+"Un carnet de chants surligné","Un chargeur, mais pas le bon","La tenue du dimanche repassée la veille","Une excuse en béton armé"
+];
+/* réponses des bots au Petit Bac : lettre -> une liste par catégorie (même ordre que BAC_CATS) */
+const BAC_DICT = {
+A:[["Abraham","Adam","Aaron","André","Absalom"],["Actes","Amos","Apocalypse","Abdias","Aggée"],["Antioche","Athènes","Assyrie","Ararat"],["Âne","Agneau","Aigle"],["Arche","Autel","Amandes","Arc-en-ciel"],["Amen","Alléluia","Adoration","Annonces"]],
+B:[["Booz","Barnabas","Balaam","Benjamin","Bartimée"],[],["Bethléem","Babylone","Béthanie","Béthel"],["Brebis","Bœuf","Bélier","Bouc"],["Bâton","Blé","Buisson ardent","Bouclier"],["Baptême","Bénédiction","Bible"]],
+C:[["Caïn","Caleb","Corneille"],["Colossiens","Chroniques","Corinthiens","Cantique des cantiques"],["Canaan","Capernaüm","Corinthe","Césarée"],["Chameau","Corbeau","Colombe","Chèvre"],["Couronne","Coupe","Cruche","Chandelier"],["Culte","Chorale","Communion","Cène"]],
+D:[["David","Daniel","Débora","Dalila"],["Daniel","Deutéronome"],["Damas","Dan"],["Daim"],["Denier","Diadème"],["Diacre","Dîme","Dimanche"]],
+E:[["Élie","Ésaü","Ève","Esther","Élisée"],["Exode","Esther","Éphésiens","Ézéchiel","Esdras","Ecclésiaste"],["Égypte","Éden","Emmaüs","Éphèse"],["Épervier"],["Épée","Encens","Échelle de Jacob"],["Évangile","Église","Exhortation"]],
+G:[["Goliath","Gédéon","Gabriel"],["Genèse","Galates"],["Galilée","Golgotha","Gethsémané","Gomorrhe"],["Gazelle","Grenouille"],["Grenade","Glaive"],["Grâce","Gloire","Groupe de prière"]],
+J:[["Jonas","Joseph","Jacob","Josué","Jean"],["Jean","Jonas","Jacques","Juges","Job","Jérémie","Joël"],["Jérusalem","Jéricho","Jourdain","Judée"],[],["Jarre"],["Jeûne","Jeunesse"]],
+L:[["Lazare","Luc","Lot","Lévi","Lydie"],["Lévitique","Luc","Lamentations"],["Liban"],["Lion","Loup","Lièvre","Léopard"],["Lampe","Lyre","Lait","Levain"],["Louange","Lecture"]],
+M:[["Moïse","Marie","Marthe","Matthieu","Melchisédek"],["Matthieu","Marc","Michée","Malachie"],["Moab","Mont des Oliviers","Mer Rouge","Mésopotamie"],["Mouton","Moineau","Mulet"],["Manne","Myrrhe","Miel"],["Mission","Méditation","Micro"]],
+N:[["Noé","Nicodème","Néhémie","Nathan"],["Nombres","Néhémie","Nahum"],["Nazareth","Ninive","Nil"],[],["Nard"],["Noël"]],
+P:[["Pierre","Paul","Pilate","Philippe"],["Psaumes","Proverbes","Philippiens"],["Patmos","Palestine"],["Poisson","Pigeon","Porc","Passereau"],["Pain","Parfum","Perle"],["Prière","Pasteur","Prédication","Pardon"]],
+R:[["Ruth","Rachel","Rébecca","Rahab"],["Romains","Ruth","Rois"],["Rome"],["Renard"],["Rameau","Raisin","Roseau"],["Réveil","Repentance","Rédemption"]],
+S:[["Samson","Salomon","Samuel","Sara","Saül"],["Samuel","Sophonie"],["Sinaï","Samarie","Sodome","Sion"],["Serpent","Sauterelle","Scorpion"],["Sel","Sandales","Sceptre"],["Salut","Sermon","Sainte cène"]],
+T:[["Thomas","Timothée","Tite"],["Timothée","Tite","Thessaloniciens"],["Tarse","Tyr","Tibériade"],["Tourterelle","Taureau"],["Trompette","Tunique","Talent"],["Témoignage","Trinité"]]
+};
 const GAMES = {
   arche:{name:"Punchlines de l'Arche",min:3,desc:"Une phrase à compléter, chacun écrit la chute la plus drôle, on vote pour la meilleure.",cls:"t-arche"},
   qui:{name:"Qui de nous ?",min:3,desc:"« Qui est le plus susceptible de… » Tout le monde vote en secret pour un joueur.",cls:"t-qui"},
@@ -261,6 +293,48 @@ function newState(code){ return {code, phase:"lobby", game:null, players:[], g:n
 function hp(id){ return host.state.players.find(p=>p.id===id); }
 function online(){ return host.state.players.filter(p=>p.on); }
 
+function startSolo(){
+  me.role="host"; me.solo=true; me.error=""; me.code="SOLO";
+  host.state = newState("SOLO");
+  host.state.players.push({id:myKey,name:me.name,score:0,on:true,host:true});
+  for(let i=0;i<3;i++) addBot(true);
+  clearInterval(host.tick); host.tick = setInterval(hostTick, 400);
+  hostPush();
+}
+function addBot(silent){
+  const s=host.state; const bots=s.players.filter(p=>p.bot);
+  if(bots.length>=5 || s.players.length>=16){ if(!silent) toast("5 bots maximum"); return; }
+  const used=new Set(bots.map(b=>b.name));
+  const name=BOT_NAMES.find(n=>!used.has(n))||("Bot "+(bots.length+1));
+  s.players.push({id:"bot-"+Math.random().toString(36).slice(2,8),name,score:0,on:true,bot:true});
+  if(!silent) hostPush();
+}
+function removeBot(){
+  const s=host.state; const i=s.players.map(p=>!!p.bot).lastIndexOf(true);
+  if(i<0) return; s.players.splice(i,1); hostPush();
+}
+/* les bots jouent avec un petit délai, comme de vrais joueurs */
+host.botTimers=[];
+function botsPlan(){
+  host.botTimers.forEach(clearTimeout); host.botTimers=[];
+  const s=host.state, g=s.g; if(!s || s.phase!=="play" || !g) return;
+  const bots=s.players.filter(p=>p.bot && p.on); if(!bots.length) return;
+  const later=(ms,fn)=>host.botTimers.push(setTimeout(fn,ms/BOT_SPEED));
+  host.botNow=[];
+  const step=g.step, round=g.round, still=()=>host.state.g===g && g.step===step && g.round===round;
+  bots.forEach(b=>{
+    if(s.game==="arche" && step==="write") later(4000+rnd(14000),()=>{ if(still()) hostAct(b.id,{a:"answer",text:BOT_PUNCH[rnd(BOT_PUNCH.length)]}); });
+    if(s.game==="arche" && step==="vote") later(3000+rnd(7000),()=>{ if(!still()) return; const opts=g.list.filter(x=>x.pid!==b.id); if(opts.length) hostAct(b.id,{a:"vote",k:opts[rnd(opts.length)].k}); });
+    if(s.game==="qui" && step==="vote") later(2000+rnd(6000),()=>{ if(!still()) return; const ps=online(); hostAct(b.id,{a:"vote",target:ps[rnd(ps.length)].id}); });
+    if(s.game==="bac" && step==="write"){
+      const d=BAC_DICT[g.letter]||[]; const a={};
+      BAC_CATS.forEach((c,i)=>{ const l=d[i]||[]; if(l.length && Math.random()<0.8) a[i]=l[rnd(l.length)]; });
+      const send=()=>{ if(still() && !g.answers[b.id]) hostAct(b.id,{a:"answers",answers:a}); };
+      host.botNow.push(send); later(15000+rnd(30000),send);
+    }
+  });
+  if(s.game==="bac" && step==="write"){ const b=bots[rnd(bots.length)]; later(65000+rnd(30000),()=>{ if(still()) hostAct(b.id,{a:"stop"}); }); }
+}
 function startHost(){
   me.role="host"; me.error=""; me.screen="connecting"; render();
   const code = Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[rnd(24)]).join("");
@@ -306,7 +380,7 @@ function setDeadline(sec){ host.state.g.deadline = Date.now()+sec*1000; }
 
 /* ce que chaque joueur a le droit de voir */
 function sanitize(s, pid){
-  const out = {code:s.code, phase:s.phase, game:s.game, players:s.players.map(p=>({id:p.id,name:p.name,score:p.score,on:p.on,host:!!p.host})), me:pid, g:null};
+  const out = {code:s.code, phase:s.phase, game:s.game, players:s.players.map(p=>({id:p.id,name:p.name,score:p.score,on:p.on,host:!!p.host,bot:!!p.bot})), me:pid, solo:!!me.solo, g:null};
   const g = s.g; if(!g) return out;
   const c = {...g};
   if(s.game==="arche"){
@@ -336,14 +410,16 @@ function nextRound(){
   if(s.game==="arche"){ Object.assign(g,{step:"write",prompt:g.deck[(g.round-1)%g.deck.length],answers:{},votes:{},list:[],results:null}); setDeadline(75); }
   if(s.game==="qui"){ Object.assign(g,{step:"vote",prompt:g.deck[(g.round-1)%g.deck.length],votes:{},results:null}); setDeadline(30); }
   if(s.game==="bac"){ Object.assign(g,{step:"write",letter:g.deck[(g.round-1)%g.deck.length],cats:BAC_CATS,answers:{},stopBy:null,refused:{},pts:null}); setDeadline(120); }
-  hostPush();
+  botsPlan(); hostPush();
 }
-function backToLobby(){ const s=host.state; s.phase="lobby"; s.game=null; s.g=null; hostPush(); }
+function backToLobby(){ host.botTimers.forEach(clearTimeout); const s=host.state; s.phase="lobby"; s.game=null; s.g=null; hostPush(); }
 
 function hostAct(pid, m){
   const s=host.state, g=s.g, p=hp(pid);
   if(m.a==="game" && pid===myKey){ startGame(m.game); return; }
   if(m.a==="lobby" && pid===myKey){ backToLobby(); return; }
+  if(m.a==="addbot" && pid===myKey && host.state.phase==="lobby"){ addBot(); return; }
+  if(m.a==="rmbot" && pid===myKey && host.state.phase==="lobby"){ removeBot(); return; }
   if(m.a==="next" && pid===myKey){ if(s.game==="bac" && g.step==="check"){ bacScore(); } else nextRound(); return; }
   if(m.a==="skip" && pid===myKey){ advance(); return; }
   if(!g || !p) return;
@@ -354,7 +430,7 @@ function hostAct(pid, m){
   if(s.game==="qui" && g.step==="vote" && m.a==="vote"){ if(hp(m.target)){ g.votes[pid]=m.target; if(allIn(g.votes)) advance(); else hostPush(); } }
   if(s.game==="bac"){
     if(g.step==="write" && m.a==="answers"){ const a={}; BAC_CATS.forEach((c,i)=>{a[i]=String((m.answers||{})[i]||"").slice(0,40)}); g.answers[pid]=a; hostPush(); }
-    else if(g.step==="write" && m.a==="stop" && !g.stopBy){ g.stopBy=pid; const until=Date.now()+5000; if(!g.deadline||g.deadline>until) g.deadline=until; hostPush(); }
+    else if(g.step==="write" && m.a==="stop" && !g.stopBy){ g.stopBy=pid; (host.botNow||[]).forEach(f=>f()); const until=Date.now()+5000; if(!g.deadline||g.deadline>until) g.deadline=until; hostPush(); }
     else if(g.step==="check" && m.a==="refuse" && pid===myKey){ const k=m.pid+"|"+m.i; if(g.refused[k]) delete g.refused[k]; else g.refused[k]=true; hostPush(); }
   }
 }
@@ -390,7 +466,7 @@ function advance(){
       g.step="check";
     }
   }
-  hostPush();
+  botsPlan(); hostPush();
 }
 function bacScore(){
   const s=host.state, g=s.g, pts={};
@@ -436,7 +512,7 @@ function act(m){
 
 /* ================= RENDU ================= */
 const isHost = () => me.role==="host";
-const pname = id => view?.players.find(p=>p.id===id)?.name || "Quelqu'un";
+const pname = id => { const p=view?.players.find(p=>p.id===id); return p ? p.name+(p.bot?" (bot)":"") : "Quelqu'un"; };
 const avatar = (p,i) => `<span class="av" style="background:${AVC[i%AVC.length]}">${esc(initial(p.name))}</span>`;
 const secsLeft = () => view?.g?.deadline ? Math.max(0, Math.ceil((view.g.deadline - (Date.now()+offset))/1000)) : null;
 const timerChip = () => view?.g?.deadline ? `<span class="chip timer" data-timer aria-label="Temps restant">${secsLeft()} s</span>` : "";
@@ -494,6 +570,7 @@ function homeView(){
     <div><label for="code">Code de la salle <span class="muted">(pour rejoindre)</span></label><input type="text" id="code" data-draft class="code-in" maxlength="4" placeholder="ABCD" value="${esc(code)}" autocapitalize="characters"></div>
     <button class="btn" type="submit" data-do="join">Rejoindre la partie</button>
     <button class="btn ghost" type="button" data-do="host">Créer une salle</button>
+    <button class="btn ghost" type="button" data-do="solo">Jouer seul contre des bots</button>
   </form>
   <p class="foot">Celui qui crée la salle l'anime : garde son écran allumé jusqu'à la fin.</p>`;
 }
@@ -506,14 +583,19 @@ function lobbyView(){
     return `<button class="tile ${gm.cls}" data-do="game" data-game="${k}" ${isHost()?"":"disabled"} ${dis&&isHost()?'aria-disabled="true"':""}>${ICON[k]}<div><b>${esc(gm.name)}</b><span>${esc(gm.desc)}</span>${dis?`<span class="small" style="margin-top:6px;font-weight:700">Dès ${gm.min} joueurs</span>`:""}</div></button>`;
   }).join("");
   return `${topBar(`<span class="chip">${ok} joueur${ok>1?"s":""}</span>`)}
-  <section class="card stack" style="text-align:center">
+  ${v.solo ? `<section class="card stack" style="text-align:center">
+    <h2>Partie solo</h2>
+    <p class="muted">Tu joues contre des bots. Ils écrivent, votent et remplissent le Petit Bac comme de vrais joueurs.</p>
+  </section>` : `<section class="card stack" style="text-align:center">
     <p class="muted small" style="font-weight:700">Code de la salle</p>
     <div class="code-big" aria-label="Code ${v.code.split("").join(" ")}">${esc(v.code)}</div>
     <div class="row"><button class="btn light" data-do="share" data-link="${esc(link)}">Inviter</button><button class="btn ghost" data-do="copy" data-link="${esc(link)}">Copier le lien</button></div>
-  </section>
-  <section class="stack"><h3>Dans la salle</h3><ul class="players">${v.players.map((p,i)=>`<li class="${p.on?"":"off"}">${avatar(p,i)}${esc(p.name)}${p.id===v.me?" (toi)":""}${p.host?' <span class="muted small">· anime</span>':""}</li>`).join("")}</ul></section>
+  </section>`}
+  <section class="stack"><h3>Dans la salle</h3><ul class="players">${v.players.map((p,i)=>`<li class="${p.on?"":"off"}">${avatar(p,i)}${esc(p.name)}${p.id===v.me?" (toi)":""}${p.host?' <span class="muted small">· anime</span>':""}${p.bot?' <span class="muted small">· bot</span>':""}</li>`).join("")}</ul>
+  ${isHost()?`<div class="row"><button class="btn ghost" data-do="addbot">Ajouter un bot</button>${v.players.some(p=>p.bot)?'<button class="btn ghost" data-do="rmbot">Retirer un bot</button>':""}</div>`:""}</section>
   <section class="stack"><h3>${isHost()?"Choisis un jeu pour lancer la partie":"L'animateur choisit le jeu"}</h3><div class="tiles">${tiles}</div></section>
-  ${isHost()?"":waitBlock("En attente du lancement…")}`;
+  ${isHost()?"":waitBlock("En attente du lancement…")}
+  ${v.solo?'<button class="btn ghost" data-do="quit">Quitter le mode solo</button>':""}`;
 }
 
 function gameHeader(){
@@ -522,7 +604,7 @@ function gameHeader(){
 }
 function scoreboard(label){
   const ps=[...view.players].sort((a,b)=>b.score-a.score);
-  return `<section class="stack"><h3>${esc(label)}</h3><ol class="board">${ps.map(p=>`<li>${esc(p.name)}${p.id===view.me?" (toi)":""}<span class="pts">${p.score}</span></li>`).join("")}</ol></section>`;
+  return `<section class="stack"><h3>${esc(label)}</h3><ol class="board">${ps.map(p=>`<li>${esc(p.name)}${p.id===view.me?" (toi)":""}${p.bot?' <span class="muted small">bot</span>':""}<span class="pts">${p.score}</span></li>`).join("")}</ol></section>`;
 }
 const hostNext = (txt) => isHost() ? `<button class="btn" data-do="next">${esc(txt)}</button>` : waitBlock("L'animateur passe à la suite…");
 const endBlock = () => isHost() ? `<button class="btn" data-do="lobby">Retour au salon</button>` : waitBlock("L'animateur va choisir le prochain jeu…");
@@ -628,6 +710,10 @@ document.addEventListener("click", e=>{
   const b = e.target.closest("[data-do]"); if(!b || b.disabled) return;
   const d = b.dataset.do;
   if(d==="host"){ const name=$("#name").value.trim(); if(!name){ me.error="Écris ton prénom d'abord."; render(); $("#name").focus(); return; } me.name=name.slice(0,18); store.set("veillee-name",me.name); startHost(); }
+  if(d==="solo"){ const name=$("#name").value.trim(); if(!name){ me.error="Écris ton prénom d'abord."; render(); $("#name").focus(); return; } me.name=name.slice(0,18); store.set("veillee-name",me.name); startSolo(); }
+  if(d==="addbot") act({a:"addbot"});
+  if(d==="rmbot") act({a:"rmbot"});
+  if(d==="quit"){ location.href = location.pathname; }
   if(d==="game" && isHost()){ if(b.getAttribute("aria-disabled")==="true"){ toast(`Il faut au moins ${GAMES[b.dataset.game].min} joueurs`); return; } act({a:"game",game:b.dataset.game}); }
   if(d==="next") act({a:"next"});
   if(d==="skip") act({a:"skip"});
@@ -654,7 +740,7 @@ setInterval(()=>{ const t=document.querySelector("[data-timer]"); if(t){ const s
 let lastRound="";
 const _render = render;
 render = function(){ const k = view&&view.g ? view.game+view.g.round : ""; if(k!==lastRound){ Object.keys(drafts).forEach(x=>{ if(x!=="name"&&x!=="code") delete drafts[x]; }); lastRound=k; } _render(); };
-window.addEventListener("beforeunload", e=>{ if(isHost() && host.state && host.state.players.length>1){ e.preventDefault(); e.returnValue=""; } });
+window.addEventListener("beforeunload", e=>{ if(isHost() && host.state && host.state.players.filter(p=>!p.bot).length>1){ e.preventDefault(); e.returnValue=""; } });
 if(typeof Peer==="undefined"){ me.error="Le module de jeu n'a pas pu se charger. Recharge la page."; }
 render();
 }
