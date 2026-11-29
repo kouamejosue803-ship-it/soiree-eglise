@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Veillée · jeux de soirée</title>
-<meta name="description" content="Trois jeux de soirée pour les jeunes de l'église, chacun sur son téléphone : Punchlines de l'Arche, Qui de nous ? et le Petit Bac biblique.">
+<meta name="description" content="Quatre jeux de soirée pour les jeunes de l'église, chacun sur son téléphone : Punchlines de l'Arche, Qui de nous ?, le Petit Bac biblique et Qui est Akan ?">
 <meta name="theme-color" content="#1534d9">
 <meta property="og:title" content="La Veillée · jeux de soirée">
 <meta property="og:description" content="Crée une salle, partage le code, jouez tous en même temps.">
@@ -26,6 +26,20 @@
 }
 [data-game=arche]{--bg:var(--sea);--card:rgba(255,255,255,.13)}
 [data-game=qui]{--bg:var(--coral);--acc:#fff1a8;--card:rgba(255,255,255,.15)}
+[data-game=akan]{--bg:#2b1911;--fg:#fff3e2;--acc:#f5b94a;--card:rgba(255,243,226,.09);--line:rgba(255,243,226,.22)}
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.track span{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:700;opacity:.75;text-align:center}
+.track b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);font:800 14px Unbounded,sans-serif}
+.track .ok b{background:#7fd49a;color:#14143a}.track .ko b{background:#ff6b57;color:#fff3e2}.track .cur{opacity:1}.track .cur b{box-shadow:0 0 0 3px var(--acc)}
+.role-card{appearance:none;border:0;width:100%;min-height:230px;border-radius:var(--r);background:#fff3e2;color:#2b1911;padding:26px 22px;font:inherit;cursor:pointer;position:relative;text-align:center;display:grid;place-items:center;overflow:hidden;transition:transform .16s var(--ease-out)}
+.role-card:active{transform:scale(.98)}
+.role-card.is-akan.shown{background:#f5b94a}
+.role-in{display:grid;gap:10px;filter:blur(16px);transition:filter .3s var(--ease-out)}
+.role-card.shown .role-in{filter:none}
+.role-in b{font:800 28px/1.1 Unbounded,sans-serif}
+.role-hint{position:absolute;inset:auto 0 18px;font-weight:700;font-size:15px}
+.opt .key{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--card);font:800 13px Unbounded,sans-serif;flex:none}
+.opt[aria-pressed=true] .key{background:#2b1911;color:#fff3e2}
 [data-game=bac]{--bg:var(--sun);--fg:var(--ink);--acc:var(--royal);--card:rgba(20,20,58,.08);--line:rgba(20,20,58,.2)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -83,7 +97,7 @@ input::placeholder,textarea::placeholder{color:#6b6b8c}
 .tile svg{width:64px;height:64px}
 .tile b{font-family:Unbounded,sans-serif;font-size:17px;display:block;line-height:1.15;margin-bottom:4px}
 .tile span{font-size:15px;line-height:1.35;display:block}
-.t-arche{background:#bfeaf7}.t-qui{background:#ffd0c9}.t-bac{background:#ffe9a3}
+.t-akan{background:#f3d9b8}.t-arche{background:#bfeaf7}.t-qui{background:#ffd0c9}.t-bac{background:#ffe9a3}
 /* jeu */
 .prompt{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(23px,6.4vw,31px);line-height:1.15;text-wrap:balance}
 .prompt-card{background:var(--cream);color:var(--ink);border-radius:var(--r);padding:24px 22px;box-shadow:0 18px 40px -22px rgba(0,0,0,.55)}
@@ -253,15 +267,63 @@ R:[["Ruth","Rachel","Rébecca","Rahab"],["Romains","Ruth","Rois"],["Rome"],["Ren
 S:[["Samson","Salomon","Samuel","Sara","Saül"],["Samuel","Sophonie"],["Sinaï","Samarie","Sodome","Sion"],["Serpent","Sauterelle","Scorpion"],["Sel","Sandales","Sceptre"],["Salut","Sermon","Sainte cène"]],
 T:[["Thomas","Timothée","Tite"],["Timothée","Tite","Thessaloniciens"],["Tarse","Tyr","Tibériade"],["Tourterelle","Taureau"],["Trompette","Tunique","Talent"],["Témoignage","Trinité"]]
 };
+/* ---------- Qui est Akan ? (Josué 7) ---------- */
+const AKAN_CITIES = ["Aï","Gabaon","Makkéda","Lakis","Hébron"];
+const AKAN_Q = [
+["Qui a construit l'arche ?",["Noé","Moïse","Abraham","David"]],
+["Combien de jours et de nuits a duré la pluie du déluge ?",["40","7","12","3"]],
+["Qui a vaincu Goliath ?",["David","Saül","Samson","Jonathan"]],
+["Dans quelle ville Jésus est-il né ?",["Bethléem","Nazareth","Jérusalem","Capernaüm"]],
+["Qui a été avalé par un grand poisson ?",["Jonas","Élie","Pierre","Daniel"]],
+["Combien de disciples Jésus a-t-il choisis ?",["12","7","10","70"]],
+["Quel est le premier livre de la Bible ?",["Genèse","Exode","Matthieu","Psaumes"]],
+["Par qui Dieu a-t-il ouvert la mer Rouge ?",["Moïse","Josué","Aaron","Élie"]],
+["Avec combien de pains Jésus a-t-il nourri 5 000 hommes ?",["5","7","12","2"]],
+["Qui a renié Jésus trois fois ?",["Pierre","Judas","Thomas","Jean"]],
+["Les murailles de quelle ville sont tombées ?",["Jéricho","Aï","Ninive","Babylone"]],
+["Qui a été jeté dans la fosse aux lions ?",["Daniel","Joseph","Jérémie","David"]],
+["Quel est le plus long livre de la Bible ?",["Psaumes","Genèse","Ésaïe","Jérémie"]],
+["Qui a été vendu par ses frères ?",["Joseph","Benjamin","Isaac","Ésaü"]],
+["Qui est restée fidèle à sa belle-mère Naomi ?",["Ruth","Esther","Rachel","Débora"]],
+["Combien de commandements Dieu a-t-il donnés à Moïse ?",["10","7","12","5"]],
+["Qui était le père de Jean-Baptiste ?",["Zacharie","Joseph","Élisée","Siméon"]],
+["Quel collecteur d'impôts est monté dans un arbre pour voir Jésus ?",["Zachée","Matthieu","Lévi","Nicodème"]],
+["Quel est le premier miracle de Jésus dans l'Évangile de Jean ?",["L'eau changée en vin","Marcher sur l'eau","Guérir un aveugle","Multiplier les pains"]],
+["Qui a succédé à Moïse pour conduire Israël ?",["Josué","Caleb","Aaron","Gédéon"]],
+["D'où venait le secret de la force de Samson ?",["Ses cheveux","Son épée","Sa voix","Son bâton"]],
+["Qui a été le premier roi d'Israël ?",["Saül","David","Salomon","Samuel"]],
+["Quel roi est connu pour sa sagesse ?",["Salomon","Saül","Achab","Ézéchias"]],
+["Sur quel mont Moïse a-t-il reçu les tables de la loi ?",["Sinaï","Carmel","Ararat","Sion"]],
+["Qui a livré Jésus pour 30 pièces d'argent ?",["Judas","Pierre","Barabbas","Pilate"]],
+["Quel animal a parlé à Balaam ?",["Une ânesse","Un serpent","Un corbeau","Un lion"]],
+["Combien de fils avait Jacob ?",["12","10","7","3"]],
+["Qui a écrit la plupart des lettres du Nouveau Testament ?",["Paul","Pierre","Jean","Jacques"]],
+["Quel est le dernier livre de la Bible ?",["Apocalypse","Jude","Malachie","Actes"]],
+["Quel prophète a été enlevé au ciel dans un char de feu ?",["Élie","Élisée","Ésaïe","Jonas"]],
+["Qui a répondu « Me voici, envoie-moi » ?",["Ésaïe","Jérémie","Moïse","Samuel"]],
+["Dans la parabole, combien de brebis le berger laisse-t-il pour chercher la perdue ?",["99","9","49","10"]],
+["Qui était la mère de Samuel ?",["Anne","Sara","Élisabeth","Rébecca"]],
+["Quel apôtre a douté de la résurrection ?",["Thomas","Philippe","André","Jacques"]],
+["Quelle reine est allée voir le roi pour sauver son peuple ?",["Esther","Vasthi","Jézabel","La reine de Saba"]],
+["Qui a reconstruit les murailles de Jérusalem ?",["Néhémie","Esdras","Zorobabel","Aggée"]],
+["Comment s'appelle le jardin d'Adam et Ève ?",["Éden","Gethsémané","Canaan","Goshen"]],
+["Combien de jours Jésus a-t-il jeûné dans le désert ?",["40","7","30","3"]],
+["Quel est le premier fruit de l'Esprit cité en Galates 5 ?",["L'amour","La joie","La paix","La patience"]],
+["Avec combien d'hommes Gédéon a-t-il battu les Madianites ?",["300","3 000","12","70"]],
+["Pourquoi Israël a-t-il perdu la bataille d'Aï ?",["Akan avait volé du butin interdit","L'armée était trop petite","Josué était malade","Il pleuvait trop"]],
+["Qui a baptisé Jésus ?",["Jean-Baptiste","Pierre","Jean l'apôtre","Élie"]]
+];
 const GAMES = {
   arche:{name:"Punchlines de l'Arche",min:3,desc:"Une phrase à compléter, chacun écrit la chute la plus drôle, on vote pour la meilleure.",cls:"t-arche"},
   qui:{name:"Qui de nous ?",min:3,desc:"« Qui est le plus susceptible de… » Tout le monde vote en secret pour un joueur.",cls:"t-qui"},
-  bac:{name:"Petit Bac biblique",min:2,desc:"Une lettre, six catégories bibliques. Le premier qui a tout rempli arrête le chrono.",cls:"t-bac"}
+  bac:{name:"Petit Bac biblique",min:2,desc:"Une lettre, six catégories bibliques. Le premier qui a tout rempli arrête le chrono.",cls:"t-bac"},
+  akan:{name:"Qui est Akan ?",min:4,desc:"Un traître se cache dans le camp. Réussissez les missions-quiz et démasquez-le avant la chute (Josué 7).",cls:"t-akan"}
 };
 const ICON = {
   lamp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.6 3.3 4 5.5 4 8a4 4 0 0 1-8 0c0-2.5 1.4-4.7 4-8z" fill="currentColor"/><path d="M5 18h14l-2 3H7z" fill="currentColor" opacity=".6"/></svg>',
   arche:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0e8fb8"/><path d="M14 36h36l-5 10H19z" fill="#fff8ec"/><path d="M22 36V27h20v9" fill="#ffd23f"/><path d="M26 27l6-6 6 6" fill="none" stroke="#14143a" stroke-width="3" stroke-linejoin="round"/><path d="M10 48c4 0 4 3 8 3s4-3 8-3 4 3 8 3 4-3 8-3 4 3 8 3" fill="none" stroke="#bfeaf7" stroke-width="3" stroke-linecap="round"/></svg>',
   qui:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ff5a4e"/><circle cx="21" cy="27" r="6" fill="#fff8ec"/><circle cx="43" cy="27" r="6" fill="#fff8ec"/><circle cx="32" cy="22" r="7" fill="#ffd23f"/><path d="M11 46c1-6 5-10 10-10s9 4 10 10M33 46c1-6 5-10 10-10s9 4 10 10" fill="#fff8ec"/><path d="M22 44c1-7 5-12 10-12s9 5 10 12" fill="#ffd23f"/></svg>',
+  akan:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#3a2216"/><path d="M12 46L32 16l20 30z" fill="#f3d9b8"/><path d="M32 16v30" stroke="#3a2216" stroke-width="2.5"/><path d="M26 46l6-12 6 12z" fill="#3a2216"/><circle cx="46" cy="20" r="6" fill="#f5b94a"/><circle cx="46" cy="20" r="2.4" fill="#3a2216"/></svg>',
   bac:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ffc21a"/><rect x="17" y="15" width="30" height="34" rx="8" fill="#1534d9"/><path d="M26 41l6-18 6 18M28.5 35h7" fill="none" stroke="#fff8ec" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 const AVC = ["#ffd23f","#bfeaf7","#ffd0c9","#c9f2c7","#fff8ec","#ffe9a3","#d9e0ff","#ffc7e6"];
@@ -286,6 +348,72 @@ let view = null;          // état reçu (ou calculé pour l'hôte)
 let offset = 0;           // horloge hôte - horloge locale
 const drafts = {};        // brouillons des champs, gardés entre deux rendus
 
+/* ---------- Akan : logique de l'hôte ---------- */
+function akanStart(){
+  const s=host.state, ps=shuffle(s.players.map(p=>p.id)), nA = ps.length>=7 ? 2 : 1;
+  const roles={}, alive={}; ps.forEach((id,i)=>{ roles[id]= i<nA ? "akan" : "israel"; alive[id]=true; });
+  const deck = shuffle(AKAN_Q).map(([t,o])=>{ const opts=shuffle(o); return {t, o:opts, c:opts.indexOf(o[0])}; });
+  s.g = {round:0,total:5,roles,alive,deck,fails:0,track:[],step:"role",ready:{},deadline:null,winner:null};
+  setDeadline(30); botsPlan(); hostPush();
+}
+const akanAlive = () => online().filter(p=>host.state.g.alive[p.id]);
+function akanNext(){
+  const s=host.state, g=s.g; g.round++;
+  if(g.round>g.total){ akanEnd("akan","Akan a tenu jusqu'au bout sans se faire démasquer."); return; }
+  const q=g.deck[(g.round-1)%g.deck.length];
+  Object.assign(g,{step:"quiz",q,answers:{},votes:{},excluded:null,city:AKAN_CITIES[(g.round-1)%AKAN_CITIES.length]});
+  setDeadline(25); botsPlan(); hostPush();
+}
+function akanEnd(winner, why){
+  const s=host.state, g=s.g; g.step="end"; g.deadline=null; g.winner=winner; g.why=why;
+  s.players.forEach(p=>{ if((g.roles[p.id]==="akan")===(winner==="akan")) p.score += winner==="akan"?200:100; });
+  host.botTimers.forEach(clearTimeout); hostPush();
+}
+function akanAct(pid, m){
+  const g=host.state.g; if(!g.alive[pid]) return;
+  if(g.step==="role" && m.a==="ready"){ g.ready[pid]=1; if(akanAlive().every(p=>g.ready[p.id])) akanAdvance(); else hostPush(); }
+  else if(g.step==="quiz" && m.a==="answer" && g.answers[pid]===undefined){ const i=+m.i; if(i>=0&&i<4){ g.answers[pid]=i; if(akanAlive().every(p=>g.answers[p.id]!==undefined)) akanAdvance(); else hostPush(); } }
+  else if(g.step==="vote" && m.a==="vote"){ const t=String(m.target); if(t==="none" || (g.alive[t] && t!==pid)){ g.votes[pid]=t; if(akanAlive().every(p=>g.votes[p.id]!==undefined)) akanAdvance(); else hostPush(); } }
+}
+function akanAdvance(){
+  const s=host.state, g=s.g; g.deadline=null;
+  if(g.step==="role"){ akanNext(); return; }
+  if(g.step==="quiz"){
+    const al=akanAlive(); g.wrong = al.filter(p=>g.answers[p.id]!==g.q.c).length;
+    const fail = g.wrong>0; g.track.push(fail?"f":"s"); if(fail) g.fails++;
+    g.lastFail=fail;
+    if(g.fails>=3){ akanEnd("akan","Trois défaites : le butin caché a fait tomber le camp."); return; }
+    g.step="vote"; setDeadline(75); botsPlan(); hostPush(); return;
+  }
+  if(g.step==="vote"){
+    const n={}; Object.values(g.votes).forEach(t=>n[t]=(n[t]||0)+1);
+    const ranked=Object.entries(n).filter(([t])=>t!=="none").sort((a,b)=>b[1]-a[1]);
+    const top=ranked[0]; const tie = ranked[1] && ranked[1][1]===top?.[1];
+    g.excluded = (top && !tie && top[1] > (n.none||0)) ? top[0] : null;
+    g.tally = n; g.allVotes = {...g.votes};
+    if(g.excluded){ g.alive[g.excluded]=false; g.exRole=g.roles[g.excluded]; }
+    const al=s.players.filter(p=>g.alive[p.id]);
+    const akans=al.filter(p=>g.roles[p.id]==="akan").length, isr=al.length-akans;
+    if(akans===0){ akanEnd("israel","Le camp a démasqué Akan. Israël peut repartir au combat."); return; }
+    if(isr<=akans){ akanEnd("akan","Il ne reste plus assez d'Israélites pour démasquer Akan."); return; }
+    g.step="verdict"; hostPush(); return;
+  }
+}
+function akanBots(later, still, bots){
+  const s=host.state, g=s.g, step=g.step;
+  bots.filter(b=>g.alive[b.id]).forEach(b=>{
+    const akan = g.roles[b.id]==="akan";
+    if(step==="role") later(1500+rnd(4000),()=>{ if(still()) akanAct(b.id,{a:"ready"}); });
+    if(step==="quiz") later(3000+rnd(10000),()=>{ if(!still()) return;
+      let i = g.q.c;
+      if(akan ? Math.random()<0.6 : Math.random()<0.12){ const w=[0,1,2,3].filter(x=>x!==g.q.c); i=w[rnd(3)]; }
+      akanAct(b.id,{a:"answer",i}); });
+    if(step==="vote") later(5000+rnd(20000),()=>{ if(!still()) return;
+      const cands=s.players.filter(p=>g.alive[p.id] && p.id!==b.id && !(akan && g.roles[p.id]==="akan"));
+      const t = (Math.random()<(g.lastFail?0.2:0.55) || !cands.length) ? "none" : cands[rnd(cands.length)].id;
+      akanAct(b.id,{a:"vote",target:t}); });
+  });
+}
 /* ================= HÔTE ================= */
 const host = { state:null, conns:new Map(), tick:null };
 
@@ -333,6 +461,7 @@ function botsPlan(){
       host.botNow.push(send); later(15000+rnd(30000),send);
     }
   });
+  if(s.game==="akan") akanBots(later, still, bots);
   if(s.game==="bac" && step==="write"){ const b=bots[rnd(bots.length)]; later(65000+rnd(30000),()=>{ if(still()) hostAct(b.id,{a:"stop"}); }); }
 }
 function startHost(){
@@ -390,6 +519,14 @@ function sanitize(s, pid){
     if(g.step==="reveal"||g.step==="end"){ c.answers=null; }
   }
   if(s.game==="qui" && g.step==="vote"){ c.votes = g.votes[pid]?{[pid]:g.votes[pid]}:{}; c.voted = Object.keys(g.votes); }
+  if(s.game==="akan"){
+    delete c.deck;
+    if(g.step!=="end"){ const mine=g.roles[pid]; c.roles = mine==="akan" ? Object.fromEntries(Object.entries(g.roles).filter(([k,r])=>r==="akan")) : {[pid]:mine}; }
+    c.answers = g.step==="quiz" && g.answers[pid]!==undefined ? {[pid]:g.answers[pid]} : {}; c.answered = Object.keys(g.answers||{});
+    if(g.q){ c.q = {t:g.q.t, o:g.q.o, c:(g.step!=="quiz" || g.roles[pid]==="akan") ? g.q.c : -1}; }
+    c.votes = g.step==="vote" && g.votes[pid]!==undefined ? {[pid]:g.votes[pid]} : {}; c.voted = Object.keys(g.votes||{});
+    c.ready = {[pid]:g.ready?.[pid]};
+  }
   if(s.game==="bac" && g.step==="write"){ c.answers = {[pid]:g.answers[pid]||{}}; c.filled = Object.fromEntries(Object.entries(g.answers).map(([k,v])=>[k,Object.values(v).filter(x=>String(x).trim()).length])); }
   return {...out, g:c};
 }
@@ -402,9 +539,11 @@ function startGame(game){
   if(game==="arche") s.g = {round:0,total:3,deck:shuffle(ARCHE)};
   if(game==="qui")   s.g = {round:0,total:8,deck:shuffle(QUI),titles:{}};
   if(game==="bac")   s.g = {round:0,total:3,deck:shuffle(BAC_LETTERS)};
+  if(game==="akan"){ akanStart(); return; }
   nextRound();
 }
 function nextRound(){
+  if(host.state.game==="akan"){ akanNext(); return; }
   const s=host.state, g=s.g; g.round++;
   if(g.round>g.total){ g.step="end"; g.deadline=null; hostPush(); return; }
   if(s.game==="arche"){ Object.assign(g,{step:"write",prompt:g.deck[(g.round-1)%g.deck.length],answers:{},votes:{},list:[],results:null}); setDeadline(75); }
@@ -427,6 +566,7 @@ function hostAct(pid, m){
     if(g.step==="write" && m.a==="answer"){ const t=String(m.text||"").trim().slice(0,90); if(t){ g.answers[pid]=t; } if(allIn(g.answers)) advance(); else hostPush(); }
     else if(g.step==="vote" && m.a==="vote"){ const item=g.list.find(x=>x.k===m.k); if(item && item.pid!==pid){ g.votes[pid]=m.k; if(allIn(g.votes, x=>g.list.some(i=>i.pid!==x.id))) advance(); else hostPush(); } }
   }
+  if(s.game==="akan"){ akanAct(pid,m); return; }
   if(s.game==="qui" && g.step==="vote" && m.a==="vote"){ if(hp(m.target)){ g.votes[pid]=m.target; if(allIn(g.votes)) advance(); else hostPush(); } }
   if(s.game==="bac"){
     if(g.step==="write" && m.a==="answers"){ const a={}; BAC_CATS.forEach((c,i)=>{a[i]=String((m.answers||{})[i]||"").slice(0,40)}); g.answers[pid]=a; hostPush(); }
@@ -440,6 +580,7 @@ function hostTick(){
   if(Date.now() >= s.g.deadline) advance();
 }
 function advance(){
+  if(host.state.game==="akan"){ akanAdvance(); return; }
   const s=host.state, g=s.g; if(!g) return; g.deadline=null;
   if(s.game==="arche"){
     if(g.step==="write"){
@@ -561,8 +702,8 @@ function homeView(){
   <section class="hero">
     ${lampSvg()}
     <h1>La Veillée</h1>
-    <p class="muted">Trois jeux de soirée pour les jeunes de l'église. Chacun joue sur son téléphone, en même temps.</p>
-    <div class="games-mini"><span style="background:#bfeaf7">Punchlines de l'Arche</span><span style="background:#ffd0c9">Qui de nous ?</span><span style="background:#ffe9a3">Petit Bac biblique</span></div>
+    <p class="muted">Quatre jeux de soirée pour les jeunes de l'église. Chacun joue sur son téléphone, en même temps.</p>
+    <div class="games-mini"><span style="background:#bfeaf7">Punchlines de l'Arche</span><span style="background:#ffd0c9">Qui de nous ?</span><span style="background:#ffe9a3">Petit Bac biblique</span><span style="background:#f3d9b8">Qui est Akan ?</span></div>
   </section>
   ${me.error?`<div class="err" role="alert">${esc(me.error)}</div>`:""}
   <form class="stack" id="f-home" autocomplete="off">
@@ -600,7 +741,7 @@ function lobbyView(){
 
 function gameHeader(){
   const g=view.g, gm=GAMES[view.game];
-  return topBar(`<span class="chips">${g.step!=="end"?`<span class="chip">Manche ${g.round}/${g.total}</span>`:""}${timerChip()}</span>`) + `<h2>${esc(gm.name)}</h2>`;
+  return topBar(`<span class="chips">${g.step!=="end"&&g.round>0?`<span class="chip">${view.game==="akan"?"Mission":"Manche"} ${g.round}/${g.total}</span>`:""}${timerChip()}</span>`) + `<h2>${esc(gm.name)}</h2>`;
 }
 function scoreboard(label){
   const ps=[...view.players].sort((a,b)=>b.score-a.score);
@@ -610,10 +751,55 @@ const hostNext = (txt) => isHost() ? `<button class="btn" data-do="next">${esc(t
 const endBlock = () => isHost() ? `<button class="btn" data-do="lobby">Retour au salon</button>` : waitBlock("L'animateur va choisir le prochain jeu…");
 const skipBtn = () => isHost() ? `<button class="btn ghost" data-do="skip">Passer sans attendre</button>` : "";
 
+/* ---------- Akan : écrans ---------- */
+let roleShown=false, roleKey="";
+function akanTrack(g){
+  return `<div class="track" aria-label="Missions">${AKAN_CITIES.map((c,i)=>{ const t=g.track[i]; return `<span class="${t==="s"?"ok":t==="f"?"ko":""}${i===g.round-1&&g.step!=="end"?" cur":""}"><b>${t==="s"?'<svg viewBox="0 0 16 16" width="14" height="14" aria-label="réussie"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':t==="f"?'<svg viewBox="0 0 16 16" width="13" height="13" aria-label="échouée"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>':i+1}</b>${esc(c)}</span>`; }).join("")}</div>`;
+}
+function akanView(v,g){
+  const myRole = g.roles?.[v.me], alive = g.alive?.[v.me], name=id=>pname(id);
+  const akans = Object.entries(g.roles||{}).filter(([id,r])=>r==="akan"&&id!==v.me).map(([id])=>name(id));
+  const out = !alive && g.step!=="end" ? `<div class="err" role="status" style="color:var(--ink)">Tu as été exclu du camp. Regarde la suite sans rien révéler.</div>` : "";
+  if(g.step==="role"){
+    const k=v.code+g.deadline; if(k!==roleKey){ roleKey=k; roleShown=false; }
+    return `<p class="muted">Israël vient de perdre à Aï. Quelqu'un dans le camp a caché du butin interdit (Josué 7). Découvre ton rôle sans le montrer.</p>
+    <button class="role-card ${roleShown?"shown":""} ${myRole==="akan"?"is-akan":""}" data-do="role" aria-pressed="${roleShown}">
+      <span class="role-hint">${roleShown?"":"Touche pour voir ton rôle"}</span>
+      <span class="role-in"><b>${myRole==="akan"?"Tu es Akan":"Tu es Israélite"}</b>
+      <span>${myRole==="akan"?"Tu as caché le butin. Fais échouer les missions en répondant faux, sans te faire démasquer."+(akans.length?" Ton complice : "+esc(akans.join(", "))+".":""):"Réponds juste à chaque mission et trouve qui sabote le camp."}</span></span>
+    </button>
+    ${g.ready?.[v.me]?waitBlock("En attente des autres…"):`<button class="btn" data-do="aready" ${roleShown?"":"disabled"}>J'ai vu mon rôle</button>`}`;
+  }
+  if(g.step==="quiz"){
+    const mine=g.answers?.[v.me];
+    return `${akanTrack(g)}${out}<div class="prompt-card"><span class="muted">Mission ${esc(g.city)} · tout le camp doit répondre juste</span><p class="prompt">${esc(g.q.t)}</p></div>
+    ${myRole==="akan"&&alive?`<div class="card small"><b>Toi seul vois la bonne réponse : « ${esc(g.q.o[g.q.c])} ».</b> Réponds faux pour faire perdre la mission, ou réponds juste pour ne pas te faire repérer.</div>`:""}
+    <div class="opts">${g.q.o.map((o,i)=>`<button class="opt" data-do="aans" data-i="${i}" aria-pressed="${mine===i}" ${mine!==undefined||!alive?"disabled":""}><span class="key">${"ABCD"[i]}</span><span class="grow">${esc(o)}</span></button>`).join("")}</div>
+    <p class="small muted">${(g.answered||[]).length}/${v.players.filter(p=>g.alive[p.id]&&p.on).length} réponses</p>${skipBtn()}`;
+  }
+  if(g.step==="vote"){
+    const my=g.votes?.[v.me];
+    const cands=v.players.filter(p=>g.alive[p.id] && p.id!==v.me);
+    return `${akanTrack(g)}${out}<div class="prompt-card"><span class="muted">Mission ${esc(g.city)}</span><p class="prompt">${g.lastFail?`Défaite : ${g.wrong} mauvaise${g.wrong>1?"s":""} réponse${g.wrong>1?"s":""} dans le camp`:"Victoire, toutes les réponses sont justes"}</p><p class="small" style="margin-top:10px">La bonne réponse était « ${esc(g.q.o[g.q.c])} ». ${g.fails}/3 défaites avant la chute du camp.</p></div>
+    <h3>Qui faut-il exclure du camp ?</h3><p class="small muted">Débattez, puis votez. Il faut une majorité claire pour exclure quelqu'un.</p>
+    <div class="opts">${alive?cands.map(p=>`<button class="opt" data-do="avot" data-id="${esc(p.id)}" aria-pressed="${my===p.id}">${avatar(p,v.players.indexOf(p))}<span class="grow">${esc(p.name)}${p.bot?' <span class="small muted">bot</span>':""}</span></button>`).join("")+`<button class="opt" data-do="avot" data-id="none" aria-pressed="${my==="none"}"><span class="grow">Personne pour l'instant</span></button>`:""}</div>
+    <p class="small muted">${(g.voted||[]).length}/${v.players.filter(p=>g.alive[p.id]&&p.on).length} votes</p>${skipBtn()}`;
+  }
+  if(g.step==="verdict"){
+    const ex=g.excluded;
+    return `${akanTrack(g)}${out}<div class="prompt-card"><span class="muted">Verdict</span><p class="prompt">${ex?`${esc(name(ex))} est exclu du camp… et ${g.exRole==="akan"?"c'était bien Akan !":"était Israélite."}`:"Personne n'est exclu. Le traître est toujours là."}</p></div>
+    <ul class="res">${Object.entries(g.allVotes||{}).map(([a,t])=>`<li><div class="who" style="margin:0"><span>${esc(name(a))}</span><span>${t==="none"?"personne":esc(name(t))}</span></div></li>`).join("")}</ul>
+    ${hostNext("Mission suivante")}`;
+  }
+  return `${akanTrack(g)}<div class="prompt-card"><span class="muted">${g.winner==="akan"?"Akan l'emporte":"Israël l'emporte"}</span><p class="prompt">${esc(g.why)}</p></div>
+  <section class="stack"><h3>Les rôles</h3><ul class="res">${v.players.map(p=>`<li class="${g.roles[p.id]==="akan"?"win":""}"><div class="who" style="margin:0"><span>${esc(p.name)}${p.id===v.me?" (toi)":""}</span><span>${g.roles[p.id]==="akan"?"Akan":"Israélite"}${g.alive[p.id]?"":" · exclu"}</span></div></li>`).join("")}</ul></section>
+  ${endBlock()}`;
+}
 function gameView(){
   const v=view, g=v.g;
   if(v.game==="arche") return gameHeader()+archeView(v,g);
   if(v.game==="qui") return gameHeader()+quiView(v,g);
+  if(v.game==="akan") return gameHeader()+akanView(v,g);
   return gameHeader()+bacView(v,g);
 }
 
@@ -712,6 +898,10 @@ document.addEventListener("click", e=>{
   if(d==="host"){ const name=$("#name").value.trim(); if(!name){ me.error="Écris ton prénom d'abord."; render(); $("#name").focus(); return; } me.name=name.slice(0,18); store.set("veillee-name",me.name); startHost(); }
   if(d==="solo"){ const name=$("#name").value.trim(); if(!name){ me.error="Écris ton prénom d'abord."; render(); $("#name").focus(); return; } me.name=name.slice(0,18); store.set("veillee-name",me.name); startSolo(); }
   if(d==="addbot") act({a:"addbot"});
+  if(d==="role"){ roleShown=!roleShown; render(); }
+  if(d==="aready") act({a:"ready"});
+  if(d==="aans") act({a:"answer",i:+b.dataset.i});
+  if(d==="avot") act({a:"vote",target:b.dataset.id});
   if(d==="rmbot") act({a:"rmbot"});
   if(d==="quit"){ location.href = location.pathname; }
   if(d==="game" && isHost()){ if(b.getAttribute("aria-disabled")==="true"){ toast(`Il faut au moins ${GAMES[b.dataset.game].min} joueurs`); return; } act({a:"game",game:b.dataset.game}); }
